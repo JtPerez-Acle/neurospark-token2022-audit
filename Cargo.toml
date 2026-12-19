@@ -1,0 +1,12 @@
+[package]
+name = "neurospark-token2022-audit"
+version = "0.1.0"
+edition = "2021"
+description = "NeuroSpark SpA — Formal Verification Showcase #1 (Solana SPL Token-2022 TransferFee)"
+license = "Apache-2.0"
+
+[dependencies]
+spl-token-2022-interface = { git = "https://github.com/solana-program/token-2022.git", rev = "23050008d15d60009e59f751df398b20ee801fa8" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

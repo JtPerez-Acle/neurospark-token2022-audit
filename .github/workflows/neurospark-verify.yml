@@ -1,0 +1,23 @@
+name: NeuroSpark Formal Verification Gate
+
+on: [push, pull_request]
+
+jobs:
+  verify-invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Z3 & verify unbounded arithmetic invariants
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          z3 proofs/transfer_fee_invariants.smt2 | tee z3.log
+          if grep -q "^sat$" z3.log; then
+            echo "INVARIANT FALSIFIED" && exit 1
+          fi
+      - name: Run executable PoC tests
+        run: cargo test
+      - name: Install Kani & verify Rust MIR panic-freedom
+        run: |
+          cargo install --locked kani-verifier
+          cargo kani setup
+          cargo kani --harness inv_07_panic_freedom_untrusted_inputs

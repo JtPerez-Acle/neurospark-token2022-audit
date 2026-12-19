@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.1.0",
+  "auditor": "NeuroSpark SpA",
+  "timestamp_utc": "2026-12-19T18:59:00Z",
+  "target": {
+    "repository": "https://github.com/solana-program/token-2022",
+    "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+    "crate": "spl-token-2022-interface",
+    "files": [
+      {
+        "path": "interface/src/extension/transfer_fee/mod.rs",
+        "sha256": "2f51ac04733271b7578f0fb8c05805aac237f1521ffa1505b4055c03b6cbda5c",
+        "functions": [
+          "TransferFee::ceil_div",
+          "TransferFee::calculate_fee",
+          "TransferFee::calculate_post_fee_amount",
+          "TransferFee::calculate_pre_fee_amount",
+          "TransferFee::calculate_inverse_fee"
+        ]
+      }
+    ]
+  },
+  "toolchain": {
+    "kani": "0.68.0",
+    "cbmc": "6.11.0",
+    "z3": "4.13.4"
+  },
+  "results": [
+    { "id": "INV-01", "name": "fee_bounds", "engine": "z3-qf_nia", "domain": "unbounded u64 x bps[0..=10000]", "verdict": "PROVED", "solver_output": "unsat" },
+    { "id": "INV-02", "name": "conservation_of_tokens", "engine": "z3-qf_nia", "domain": "unbounded u64 x bps[0..=10000]", "verdict": "PROVED", "solver_output": "unsat" },
+    { "id": "INV-03", "name": "monotonicity", "engine": "z3-qf_nia", "domain": "unbounded u64 x bps[0..=10000]", "verdict": "PROVED", "solver_output": "unsat" },
+    { "id": "INV-04", "name": "pre_fee_exact_roundtrip", "engine": "z3-qf_nia", "domain": "unbounded u64 x bps[0..=10000]", "verdict": "PROVED", "solver_output": "unsat" },
+    { "id": "INV-05", "name": "pre_fee_minimality", "engine": "z3-qf_nia", "domain": "unbounded u64 x bps[0..=10000]", "verdict": "PROVED", "solver_output": "unsat" },
+    { "id": "INV-06", "name": "inverse_fee_inequality", "engine": "z3-qf_nia", "domain": "unbounded u64 x bps[0..=10000]", "verdict": "PROVED", "solver_output": "unsat" },
+    { "id": "INV-07", "name": "panic_freedom_untrusted_inputs", "engine": "kani-cbmc", "domain": "unbounded u64 x u64 x u16 (including bps > 10000)", "verdict": "PROVED", "checks_passed": "52/52", "runtime_sec": 8.84 }
+  ],
+  "trust_assumptions": [
+    "INV-07 is verified directly on unmodified Rust MIR via Kani 0.68.0 / CBMC 6.11.0.",
+    "INV-01..INV-06 are verified over unbounded u64 domains via Z3 4.13.4 against a line-by-line SMT-LIB2 translation of TransferFee (mod.rs lines 50-127).",
+    "On-chain instruction processor, account deserialization, and Solana runtime CPI semantics are out of scope for this math-layer audit."
+  ]
+}
